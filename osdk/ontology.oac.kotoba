@@ -1,0 +1,122 @@
+; Pure Kotoba S-form Companion Ontology for network-awai/app-kiyo
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology network.awai.kiyoaiueosregistry.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "network-awai/app-kiyo")
+  (:iri-base "https://itonami.cloud/ns/kiyo-aiueos-registry#")
+
+  (class :kiyo-aiueos-registry/ReviewRecord
+    (:extends [:kotoba/Resource])
+    (:implements [:kiyo-aiueos-registry/DomainGovernedArtifact])
+    (:primary-key :kiyo-aiueos-registry/entityId)
+    (:required [:kiyo-aiueos-registry/entityId :kiyo-aiueos-registry/reviewStatus :kiyo-aiueos-registry/reviewScore :kiyo-aiueos-registry/reviewerId :kiyo-aiueos-registry/reviewTimestamp :kiyo-aiueos-registry/isPublished])
+    (:invariant "A review record must have a reviewerId and reviewTimestamp before its status can transition to approved or rejected.")
+    (:meaning "Governs the lifecycle of review records from submission through approval or rejection."))
+
+  (class :kiyo-aiueos-registry/WithdrawalRecord
+    (:extends [:kotoba/Resource])
+    (:implements [:kiyo-aiueos-registry/DomainGovernedArtifact])
+    (:primary-key :kiyo-aiueos-registry/entityId)
+    (:required [:kiyo-aiueos-registry/entityId :kiyo-aiueos-registry/withdrawalStatus :kiyo-aiueos-registry/withdrawalAmount :kiyo-aiueos-registry/requesterId :kiyo-aiueos-registry/withdrawalTimestamp :kiyo-aiueos-registry/isFinalized])
+    (:invariant "A withdrawal record cannot be finalized unless its withdrawalAmount is positive and requesterId is non-empty.")
+    (:meaning "Ensures withdrawal records are properly finalized with verified amounts and requester identity."))
+
+  (class :kiyo-aiueos-registry/PaperArtifact
+    (:extends [:kotoba/Resource])
+    (:implements [:kiyo-aiueos-registry/DomainGovernedArtifact])
+    (:primary-key :kiyo-aiueos-registry/entityId)
+    (:required [:kiyo-aiueos-registry/entityId :kiyo-aiueos-registry/paperTitle :kiyo-aiueos-registry/paperAbstract :kiyo-aiueos-registry/submissionTimestamp :kiyo-aiueos-registry/citationCount :kiyo-aiueos-registry/isArchived])
+    (:invariant "A WasmPublication must have both provenanceUri and publicationUri populated before verification can succeed.")
+    (:meaning "Maintains the integrity chain from WASM build through provenance and publication records."))
+
+  (class :kiyo-aiueos-registry/WasmPublication
+    (:extends [:kotoba/Resource])
+    (:implements [:kiyo-aiueos-registry/DomainGovernedArtifact])
+    (:primary-key :kiyo-aiueos-registry/entityId)
+    (:required [:kiyo-aiueos-registry/entityId :kiyo-aiueos-registry/publicationHash :kiyo-aiueos-registry/buildTimestamp :kiyo-aiueos-registry/provenanceUri :kiyo-aiueos-registry/publicationUri :kiyo-aiueos-registry/isVerified])
+    (:invariant "A KotodamaRegistry entry must have parityScore >= 0.95 and isSynced = true to be considered production-ready.")
+    (:meaning "Enforces parity between TypeScript and Clojure implementations of review and paper registries."))
+
+  (class :kiyo-aiueos-registry/XrpcEndpoint
+    (:extends [:kotoba/Resource])
+    (:implements [:kiyo-aiueos-registry/DomainGovernedArtifact])
+    (:primary-key :kiyo-aiueos-registry/entityId)
+    (:required [:kiyo-aiueos-registry/entityId :kiyo-aiueos-registry/endpointUrl :kiyo-aiueos-registry/method :kiyo-aiueos-registry/responseLatencyMs :kiyo-aiueos-registry/lastHealthCheck :kiyo-aiueos-registry/isOperational])
+    (:invariant "An XrpcEndpoint must have a lastHealthCheck within the last 24 hours to maintain isOperational status.")
+    (:meaning "Monitors XRPC endpoint availability and operational status for AT Protocol communication."))
+
+  (class :kiyo-aiueos-registry/KotodamaRegistry
+    (:extends [:kotoba/Resource])
+    (:implements [:kiyo-aiueos-registry/DomainGovernedArtifact])
+    (:primary-key :kiyo-aiueos-registry/entityId)
+    (:required [:kiyo-aiueos-registry/entityId :kiyo-aiueos-registry/registryName :kiyo-aiueos-registry/entryCount :kiyo-aiueos-registry/lastSyncTimestamp :kiyo-aiueos-registry/parityScore :kiyo-aiueos-registry/isSynced])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "A Kotodama S-form registry entry tracking review and paper registry parity between TypeScript and Clojure implementations."))
+
+  (relation :kiyo-aiueos-registry/paperHasReview
+    (:from :kiyo-aiueos-registry/PaperArtifact)
+    (:to :kiyo-aiueos-registry/ReviewRecord)
+    (:foreign-key :kiyo-aiueos-registry/entityId))
+
+  (relation :kiyo-aiueos-registry/paperHasWithdrawal
+    (:from :kiyo-aiueos-registry/PaperArtifact)
+    (:to :kiyo-aiueos-registry/WithdrawalRecord)
+    (:foreign-key :kiyo-aiueos-registry/entityId))
+
+  (relation :kiyo-aiueos-registry/reviewLinkedToWasm
+    (:from :kiyo-aiueos-registry/ReviewRecord)
+    (:to :kiyo-aiueos-registry/WasmPublication)
+    (:foreign-key :kiyo-aiueos-registry/entityId))
+
+  (relation :kiyo-aiueos-registry/withdrawalLinkedToWasm
+    (:from :kiyo-aiueos-registry/WithdrawalRecord)
+    (:to :kiyo-aiueos-registry/WasmPublication)
+    (:foreign-key :kiyo-aiueos-registry/entityId))
+
+  (relation :kiyo-aiueos-registry/xrpcServesRegistry
+    (:from :kiyo-aiueos-registry/XrpcEndpoint)
+    (:to :kiyo-aiueos-registry/KotodamaRegistry)
+    (:foreign-key :kiyo-aiueos-registry/entityId))
+
+  (action :kiyo-aiueos-registry/approve-review
+    (:target :kiyo-aiueos-registry/ReviewRecord)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Approve a pending review record, setting its status to approved and marking it as published."))
+
+  (action :kiyo-aiueos-registry/reject-review
+    (:target :kiyo-aiueos-registry/ReviewRecord)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Reject a pending review record, setting its status to rejected and recording the rejection timestamp."))
+
+  (action :kiyo-aiueos-registry/finalize-withdrawal
+    (:target :kiyo-aiueos-registry/WithdrawalRecord)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Finalize an initiated withdrawal record, marking it as finalized and updating the status to completed."))
+
+  (action :kiyo-aiueos-registry/verify-wasm-publication
+    (:target :kiyo-aiueos-registry/WasmPublication)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Verify a WASM publication by checking its provenance and publication hashes against the build pipeline."))
+
+  (action :kiyo-aiueos-registry/sync-kotodama-registry
+    (:target :kiyo-aiueos-registry/KotodamaRegistry)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Trigger a synchronization of the Kotodama registry between TypeScript and Clojure implementations."))
+
+  (action :kiyo-aiueos-registry/archive-paper
+    (:target :kiyo-aiueos-registry/PaperArtifact)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Archive a paper artifact, marking it as archived and preventing further submissions or withdrawals."))
+
+)
