@@ -2,7 +2,7 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { ReviewRecord } from './ReviewRecord.js';
-import type { WithdrawalRecord } from './WithdrawalRecord.js';
+import type { XrpcEndpoint } from './XrpcEndpoint.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,31 +18,46 @@ import type {
 
 export namespace WasmPublication {
   export type PropertyKeys =
-    | 'buildTimestamp'
+    | 'artifactDigest'
+    | 'buildDurationMs'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isVerified'
-    | 'provenanceUri'
-    | 'publicationHash'
-    | 'publicationUri'
+    | 'isPublished'
+    | 'ontologyVerificationState'
+    | 'provenanceDigest'
+    | 'publicationTimestamp'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
     readonly reviewRecord: $SingleLinkAccessor<ReviewRecord>;
-    readonly withdrawalRecord: $SingleLinkAccessor<WithdrawalRecord>;
+    readonly xrpcEndpoints: XrpcEndpoint.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'BuildTimestamp'
+     *   display name: 'ArtifactDigest'
      */
-    readonly buildTimestamp: $PropType['timestamp'] | undefined;
+    readonly artifactDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'BuildDurationMs'
+     */
+    readonly buildDurationMs: $PropType['double'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -76,27 +91,33 @@ export namespace WasmPublication {
     /**
      *   property status: active
      *
-     *   display name: 'IsVerified'
+     *   display name: 'IsPublished'
      */
-    readonly isVerified: $PropType['boolean'] | undefined;
+    readonly isPublished: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ProvenanceUri'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly provenanceUri: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PublicationHash'
+     *   display name: 'ProvenanceDigest'
      */
-    readonly publicationHash: $PropType['string'] | undefined;
+    readonly provenanceDigest: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PublicationUri'
+     *   display name: 'PublicationTimestamp'
      */
-    readonly publicationUri: $PropType['string'] | undefined;
+    readonly publicationTimestamp: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -139,7 +160,7 @@ export interface WasmPublication extends $ObjectTypeDefinition {
     strictProps: WasmPublication.StrictProps;
     requiredProps: 'entityId';
     apiName: 'WasmPublication';
-    description: 'A WebAssembly publication artifact with provenance and publication metadata from the AIUEOS build pipeline.';
+    description: 'A WebAssembly publication artifact with provenance tracking and publication metadata.';
     displayName: 'WASM Publication';
     icon: {
       type: 'blueprint';
@@ -148,14 +169,14 @@ export interface WasmPublication extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
       reviewRecord: $ObjectMetadata.Link<ReviewRecord, false>;
-      withdrawalRecord: $ObjectMetadata.Link<WithdrawalRecord, false>;
+      xrpcEndpoints: $ObjectMetadata.Link<XrpcEndpoint, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -164,9 +185,21 @@ export interface WasmPublication extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'BuildTimestamp'
+       *   display name: 'ArtifactDigest'
        */
-      buildTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      artifactDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'BuildDurationMs'
+       */
+      buildDurationMs: $PropertyDef<'double', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -200,27 +233,33 @@ export interface WasmPublication extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsVerified'
+       *   display name: 'IsPublished'
        */
-      isVerified: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isPublished: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ProvenanceUri'
+       *   display name: 'OntologyVerificationState'
        */
-      provenanceUri: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PublicationHash'
+       *   display name: 'ProvenanceDigest'
        */
-      publicationHash: $PropertyDef<'string', 'nullable', 'single'>;
+      provenanceDigest: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PublicationUri'
+       *   display name: 'PublicationTimestamp'
        */
-      publicationUri: $PropertyDef<'string', 'nullable', 'single'>;
+      publicationTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

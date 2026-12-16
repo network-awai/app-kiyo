@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,122 +34,144 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for network-awai/app-kiyo under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
-
-export const objReviewRecord = defineObject({
-  apiName: "ReviewRecord",
-  displayName: "Review Record",
-  pluralDisplayName: "Review Records",
-  description: "A review artifact produced by the kiyo_review AIUEOS pipeline, tracking review status and provenance.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    reviewStatus: str(),
-    reviewScore: dbl(),
-    reviewerId: str(),
-    reviewTimestamp: ts(),
-    isPublished: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objWithdrawalRecord = defineObject({
-  apiName: "WithdrawalRecord",
-  displayName: "Withdrawal Record",
-  pluralDisplayName: "Withdrawal Records",
-  description: "A withdrawal artifact produced by the kiyo_withdraw AIUEOS pipeline, tracking withdrawal status and provenance.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    withdrawalStatus: str(),
-    withdrawalAmount: dbl(),
-    requesterId: str(),
-    withdrawalTimestamp: ts(),
-    isFinalized: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
 
 export const objPaperArtifact = defineObject({
   apiName: "PaperArtifact",
   displayName: "Paper Artifact",
   pluralDisplayName: "Paper Artifacts",
-  description: "A scholarly or technical paper artifact registered in the Kiyo system, linked to reviews and withdrawals.",
+  description: "A scholarly paper artifact tracked through the Kiyo AIUEOS pipeline, from submission through review and publication.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    paperTitle: str(),
-    paperAbstract: str(),
+    title: str(),
+    abstract: str(),
     submissionTimestamp: ts(),
-    citationCount: int(),
+    archiveStatus: str(),
+    reviewCount: int(),
     isArchived: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objReviewRecord = defineObject({
+  apiName: "ReviewRecord",
+  displayName: "Review Record",
+  pluralDisplayName: "Review Records",
+  description: "A peer review record for a paper artifact, capturing reviewer decisions and validation digests.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    reviewerId: str(),
+    decision: str(),
+    reviewTimestamp: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -156,21 +181,50 @@ export const objWasmPublication = defineObject({
   apiName: "WasmPublication",
   displayName: "WASM Publication",
   pluralDisplayName: "WASM Publications",
-  description: "A WebAssembly publication artifact with provenance and publication metadata from the AIUEOS build pipeline.",
+  description: "A WebAssembly publication artifact with provenance tracking and publication metadata.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    publicationHash: str(),
-    buildTimestamp: ts(),
-    provenanceUri: str(),
-    publicationUri: str(),
-    isVerified: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    artifactDigest: str(),
+    publicationTimestamp: ts(),
+    provenanceDigest: str(),
+    isPublished: bool(),
+    buildDurationMs: dbl(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objWithdrawalRecord = defineObject({
+  apiName: "WithdrawalRecord",
+  displayName: "Withdrawal Record",
+  pluralDisplayName: "Withdrawal Records",
+  description: "A withdrawal record for a paper artifact, tracking the finalization of withdrawal workflows.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    withdrawalReason: str(),
+    finalizedTimestamp: ts(),
+    isFinalized: bool(),
+    initiatingAgentId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -180,21 +234,23 @@ export const objXrpcEndpoint = defineObject({
   apiName: "XrpcEndpoint",
   displayName: "XRPC Endpoint",
   pluralDisplayName: "XRPC Endpoints",
-  description: "An XRPC adapter endpoint configuration used for AT Protocol communication in the Kiyo system.",
+  description: "An XRPC endpoint configuration used for AT Protocol integration and registry synchronization.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
     endpointUrl: str(),
-    method: str(),
-    responseLatencyMs: int(),
-    lastHealthCheck: ts(),
     isOperational: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    lastSyncTimestamp: ts(),
+    syncLatencyMs: dbl(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -204,21 +260,23 @@ export const objKotodamaRegistry = defineObject({
   apiName: "KotodamaRegistry",
   displayName: "Kotodama Registry",
   pluralDisplayName: "Kotodama Registrys",
-  description: "A Kotodama S-form registry entry tracking review and paper registry parity between TypeScript and Clojure implementations.",
+  description: "The Kotodama S-form registry tracking kotoba concept parity and registry synchronization state.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    registryName: str(),
-    entryCount: int(),
+    registryVersion: str(),
+    conceptCount: int(),
     lastSyncTimestamp: ts(),
-    parityScore: dbl(),
     isSynced: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -270,8 +328,8 @@ export const linkPaperHasWithdrawal = defineLink({
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkReviewLinkedToWasm = defineLink({
-  apiName: "reviewLinkedToWasm",
+export const linkReviewValidatesWasm = defineLink({
+  apiName: "reviewValidatesWasm",
   one: {
     object: objReviewRecord,
     metadata: {
@@ -293,31 +351,31 @@ export const linkReviewLinkedToWasm = defineLink({
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkWithdrawalLinkedToWasm = defineLink({
-  apiName: "withdrawalLinkedToWasm",
+export const linkWasmSyncsEndpoint = defineLink({
+  apiName: "wasmSyncsEndpoint",
   one: {
-    object: objWithdrawalRecord,
+    object: objWasmPublication,
     metadata: {
-      apiName: "wasmPublications",
-      displayName: "wasmPublications",
-      pluralDisplayName: "wasmPublications",
+      apiName: "xrpcEndpoints",
+      displayName: "xrpcEndpoints",
+      pluralDisplayName: "xrpcEndpoints",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objWasmPublication,
+    object: objXrpcEndpoint,
     metadata: {
-      apiName: "withdrawalRecord",
-      displayName: "withdrawalRecord",
-      pluralDisplayName: "withdrawalRecord",
+      apiName: "wasmPublication",
+      displayName: "wasmPublication",
+      pluralDisplayName: "wasmPublication",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkXrpcServesRegistry = defineLink({
-  apiName: "xrpcServesRegistry",
+export const linkEndpointSyncsRegistry = defineLink({
+  apiName: "endpointSyncsRegistry",
   one: {
     object: objXrpcEndpoint,
     metadata: {
@@ -339,17 +397,63 @@ export const linkXrpcServesRegistry = defineLink({
   manyForeignKeyProperty: "entityId",
 });
 
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "kiyoAiueosOntologyToRepositoryAnchor",
+  one: {
+    object: extRepositoryAnchor as unknown as ObjectType,
+    metadata: {
+      apiName: "kiyoAiueosOntologyGovernedRecords",
+      displayName: "kiyoAiueosOntologyGovernedRecords",
+      pluralDisplayName: "kiyoAiueosOntologyGovernedRecords",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objPaperArtifact,
+    metadata: {
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "kiyoAiueosOntologyToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "kiyoAiueosOntologyDomainItems",
+      displayName: "kiyoAiueosOntologyDomainItems",
+      pluralDisplayName: "kiyoAiueosOntologyDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objPaperArtifact,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
+});
+
 export const actionApproveReview = defineCreateObjectAction({
   objectType: objReviewRecord,
   apiName: "approve-review",
   displayName: "Approve Review",
-  description: "Approve a pending review record, setting its status to approved and marking it as published.",
+  description: "Approve a review record, setting the decision to approved and recording the validation digest.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    reviewStatus: reqStr(),
-    reviewScore: reqDbl(),
     reviewerId: reqStr(),
+    decision: reqStr(),
+    reviewTimestamp: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -362,70 +466,13 @@ export const actionRejectReview = defineCreateObjectAction({
   objectType: objReviewRecord,
   apiName: "reject-review",
   displayName: "Reject Review",
-  description: "Reject a pending review record, setting its status to rejected and recording the rejection timestamp.",
+  description: "Reject a review record, setting the decision to rejected and recording the rejection rationale.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    reviewStatus: reqStr(),
-    reviewScore: reqDbl(),
     reviewerId: reqStr(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionFinalizeWithdrawal = defineCreateObjectAction({
-  objectType: objWithdrawalRecord,
-  apiName: "finalize-withdrawal",
-  displayName: "Finalize Withdrawal",
-  description: "Finalize an initiated withdrawal record, marking it as finalized and updating the status to completed.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    withdrawalStatus: reqStr(),
-    withdrawalAmount: reqDbl(),
-    requesterId: reqStr(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionVerifyWasmPublication = defineCreateObjectAction({
-  objectType: objWasmPublication,
-  apiName: "verify-wasm-publication",
-  displayName: "Verify WASM Publication",
-  description: "Verify a WASM publication by checking its provenance and publication hashes against the build pipeline.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    publicationHash: reqStr(),
-    buildTimestamp: reqTs(),
-    provenanceUri: reqStr(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionSyncKotodamaRegistry = defineCreateObjectAction({
-  objectType: objKotodamaRegistry,
-  apiName: "sync-kotodama-registry",
-  displayName: "Sync Kotodama Registry",
-  description: "Trigger a synchronization of the Kotodama registry between TypeScript and Clojure implementations.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    registryName: reqStr(),
-    entryCount: reqInt(),
-    lastSyncTimestamp: reqTs(),
+    decision: reqStr(),
+    reviewTimestamp: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -438,13 +485,70 @@ export const actionArchivePaper = defineCreateObjectAction({
   objectType: objPaperArtifact,
   apiName: "archive-paper",
   displayName: "Archive Paper",
-  description: "Archive a paper artifact, marking it as archived and preventing further submissions or withdrawals.",
+  description: "Archive a paper artifact, marking it as archived and updating the archival status.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    paperTitle: reqStr(),
-    paperAbstract: reqStr(),
+    title: reqStr(),
+    abstract: reqStr(),
     submissionTimestamp: reqTs(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionFinalizeWithdrawal = defineCreateObjectAction({
+  objectType: objWithdrawalRecord,
+  apiName: "finalize-withdrawal",
+  displayName: "Finalize Withdrawal",
+  description: "Finalize a withdrawal record, setting the finalized flag and recording the finalization timestamp.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    withdrawalReason: reqStr(),
+    finalizedTimestamp: reqTs(),
+    isFinalized: reqBool(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionSyncKotodamaRegistry = defineCreateObjectAction({
+  objectType: objKotodamaRegistry,
+  apiName: "sync-kotodama-registry",
+  displayName: "Sync Kotodama Registry",
+  description: "Trigger synchronization of the Kotodama registry, updating the sync timestamp and synced flag.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    registryVersion: reqStr(),
+    conceptCount: reqInt(),
+    lastSyncTimestamp: reqTs(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionVerifyWasmPublication = defineCreateObjectAction({
+  objectType: objWasmPublication,
+  apiName: "verify-wasm-publication",
+  displayName: "Verify WASM Publication",
+  description: "Verify the integrity of a WASM publication by checking the artifact digest and provenance digest.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    artifactDigest: reqStr(),
+    publicationTimestamp: reqTs(),
+    provenanceDigest: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),

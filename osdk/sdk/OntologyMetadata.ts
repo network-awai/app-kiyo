@@ -1,5 +1,5 @@
 export type $ExpectedClientVersion = '2.96.0';
-export const $osdkMetadata = { extraUserAgent: '@itonami/kiyo-aiueos-registry-osdk/1' };
+export const $osdkMetadata = { extraUserAgent: '@itonami/kiyo-aiueos-ontology-osdk/1' };
 
 export const $ontologyRid = 'ri.ontology.main.ontology.network-awai-app-kiyo-v1';
 /**

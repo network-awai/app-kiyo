@@ -2,7 +2,6 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { PaperArtifact } from './PaperArtifact.js';
-import type { WasmPublication } from './WasmPublication.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,25 +17,32 @@ import type {
 
 export namespace WithdrawalRecord {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
+    | 'finalizedTimestamp'
     | 'governanceStatus'
+    | 'initiatingAgentId'
     | 'isFinalized'
-    | 'requesterId'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest'
-    | 'withdrawalAmount'
-    | 'withdrawalStatus'
-    | 'withdrawalTimestamp';
+    | 'withdrawalReason';
 
   export interface Links {
     readonly paperArtifact: $SingleLinkAccessor<PaperArtifact>;
-    readonly wasmPublications: WasmPublication.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -64,9 +70,21 @@ export namespace WithdrawalRecord {
     /**
      *   property status: active
      *
+     *   display name: 'FinalizedTimestamp'
+     */
+    readonly finalizedTimestamp: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'InitiatingAgentId'
+     */
+    readonly initiatingAgentId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -76,9 +94,15 @@ export namespace WithdrawalRecord {
     /**
      *   property status: active
      *
-     *   display name: 'RequesterId'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly requesterId: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -94,21 +118,9 @@ export namespace WithdrawalRecord {
     /**
      *   property status: active
      *
-     *   display name: 'WithdrawalAmount'
+     *   display name: 'WithdrawalReason'
      */
-    readonly withdrawalAmount: $PropType['double'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'WithdrawalStatus'
-     */
-    readonly withdrawalStatus: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'WithdrawalTimestamp'
-     */
-    readonly withdrawalTimestamp: $PropType['timestamp'] | undefined;
+    readonly withdrawalReason: $PropType['string'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -139,7 +151,7 @@ export interface WithdrawalRecord extends $ObjectTypeDefinition {
     strictProps: WithdrawalRecord.StrictProps;
     requiredProps: 'entityId';
     apiName: 'WithdrawalRecord';
-    description: 'A withdrawal artifact produced by the kiyo_withdraw AIUEOS pipeline, tracking withdrawal status and provenance.';
+    description: 'A withdrawal record for a paper artifact, tracking the finalization of withdrawal workflows.';
     displayName: 'Withdrawal Record';
     icon: {
       type: 'blueprint';
@@ -148,19 +160,24 @@ export interface WithdrawalRecord extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
       paperArtifact: $ObjectMetadata.Link<PaperArtifact, false>;
-      wasmPublications: $ObjectMetadata.Link<WasmPublication, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -188,9 +205,21 @@ export interface WithdrawalRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'FinalizedTimestamp'
+       */
+      finalizedTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'InitiatingAgentId'
+       */
+      initiatingAgentId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -200,9 +229,15 @@ export interface WithdrawalRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'RequesterId'
+       *   display name: 'OntologyVerificationState'
        */
-      requesterId: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -218,21 +253,9 @@ export interface WithdrawalRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'WithdrawalAmount'
+       *   display name: 'WithdrawalReason'
        */
-      withdrawalAmount: $PropertyDef<'double', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'WithdrawalStatus'
-       */
-      withdrawalStatus: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'WithdrawalTimestamp'
-       */
-      withdrawalTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      withdrawalReason: $PropertyDef<'string', 'nullable', 'single'>;
     };
     rid: 'ri.WithdrawalRecord';
     status: 'ACTIVE';

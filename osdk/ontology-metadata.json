@@ -2,7 +2,7 @@
   "actionTypes": {
     "approve-review": {
       "apiName": "approve-review",
-      "description": "Approve a pending review record, setting its status to approved and marking it as published.",
+      "description": "Approve a review record, setting the decision to approved and recording the validation digest.",
       "displayName": "Approve Review",
       "operations": [
         {
@@ -11,12 +11,30 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
           "displayName": "CreatedAt",
+          "required": true,
+          "typeClasses": []
+        },
+        "decision": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "Decision",
           "required": true,
           "typeClasses": []
         },
@@ -100,31 +118,22 @@
             }
           }
         },
-        "isPublished": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "IsPublished",
-          "required": false,
-          "typeClasses": []
-        },
-        "reviewScore": {
-          "dataType": {
-            "type": "double"
-          },
-          "description": "",
-          "displayName": "ReviewScore",
-          "required": true,
-          "typeClasses": []
-        },
-        "reviewStatus": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "ReviewStatus",
-          "required": true,
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "reviewTimestamp": {
@@ -133,7 +142,7 @@
           },
           "description": "",
           "displayName": "ReviewTimestamp",
-          "required": false,
+          "required": true,
           "typeClasses": []
         },
         "reviewerId": {
@@ -169,7 +178,7 @@
     },
     "archive-paper": {
       "apiName": "archive-paper",
-      "description": "Archive a paper artifact, marking it as archived and preventing further submissions or withdrawals.",
+      "description": "Archive a paper artifact, marking it as archived and updating the archival status.",
       "displayName": "Archive Paper",
       "operations": [
         {
@@ -178,12 +187,30 @@
         }
       ],
       "parameters": {
-        "citationCount": {
+        "abstract": {
           "dataType": {
-            "type": "integer"
+            "type": "string"
           },
           "description": "",
-          "displayName": "CitationCount",
+          "displayName": "Abstract",
+          "required": true,
+          "typeClasses": []
+        },
+        "archiveStatus": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ArchiveStatus",
+          "required": false,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
           "required": false,
           "typeClasses": []
         },
@@ -285,22 +312,31 @@
           "required": false,
           "typeClasses": []
         },
-        "paperAbstract": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "PaperAbstract",
-          "required": true,
+          "displayName": "OntologyVerificationState",
+          "required": false,
           "typeClasses": []
         },
-        "paperTitle": {
+        "repositoryAnchorId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "PaperTitle",
-          "required": true,
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "reviewCount": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "ReviewCount",
+          "required": false,
           "typeClasses": []
         },
         "submissionTimestamp": {
@@ -309,6 +345,15 @@
           },
           "description": "",
           "displayName": "SubmissionTimestamp",
+          "required": true,
+          "typeClasses": []
+        },
+        "title": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "Title",
           "required": true,
           "typeClasses": []
         },
@@ -336,7 +381,7 @@
     },
     "finalize-withdrawal": {
       "apiName": "finalize-withdrawal",
-      "description": "Finalize an initiated withdrawal record, marking it as finalized and updating the status to completed.",
+      "description": "Finalize a withdrawal record, setting the finalized flag and recording the finalization timestamp.",
       "displayName": "Finalize Withdrawal",
       "operations": [
         {
@@ -345,6 +390,385 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "createdAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "CreatedAt",
+          "required": true,
+          "typeClasses": []
+        },
+        "egressPermitted": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "EgressPermitted",
+          "required": true,
+          "typeClasses": []
+        },
+        "entityId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "EntityId",
+          "required": true,
+          "typeClasses": []
+        },
+        "executionMode": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ExecutionMode",
+          "required": true,
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "options": [
+                  {
+                    "displayName": "VALIDATE_ONLY",
+                    "value": "VALIDATE_ONLY"
+                  },
+                  {
+                    "displayName": "VALIDATE_AND_EXECUTE",
+                    "value": "VALIDATE_AND_EXECUTE"
+                  }
+                ],
+                "otherValuesAllowed": false,
+                "type": "oneOf"
+              }
+            }
+          }
+        },
+        "finalizedTimestamp": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "FinalizedTimestamp",
+          "required": true,
+          "typeClasses": []
+        },
+        "governanceStatus": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "GovernanceStatus",
+          "required": true,
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "options": [
+                  {
+                    "displayName": "admitted",
+                    "value": "admitted"
+                  },
+                  {
+                    "displayName": "passed",
+                    "value": "passed"
+                  },
+                  {
+                    "displayName": "recorded",
+                    "value": "recorded"
+                  },
+                  {
+                    "displayName": "blocked",
+                    "value": "blocked"
+                  }
+                ],
+                "otherValuesAllowed": false,
+                "type": "oneOf"
+              }
+            }
+          }
+        },
+        "initiatingAgentId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "InitiatingAgentId",
+          "required": false,
+          "typeClasses": []
+        },
+        "isFinalized": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "IsFinalized",
+          "required": true,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "updatedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "UpdatedAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "validationDigest": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ValidationDigest",
+          "required": true,
+          "typeClasses": []
+        },
+        "withdrawalReason": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "WithdrawalReason",
+          "required": true,
+          "typeClasses": []
+        }
+      },
+      "rid": "ri.action.finalize-withdrawal",
+      "status": "ACTIVE"
+    },
+    "reject-review": {
+      "apiName": "reject-review",
+      "description": "Reject a review record, setting the decision to rejected and recording the rejection rationale.",
+      "displayName": "Reject Review",
+      "operations": [
+        {
+          "objectTypeApiName": "ReviewRecord",
+          "type": "createObject"
+        }
+      ],
+      "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "createdAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "CreatedAt",
+          "required": true,
+          "typeClasses": []
+        },
+        "decision": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "Decision",
+          "required": true,
+          "typeClasses": []
+        },
+        "egressPermitted": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "EgressPermitted",
+          "required": true,
+          "typeClasses": []
+        },
+        "entityId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "EntityId",
+          "required": true,
+          "typeClasses": []
+        },
+        "executionMode": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ExecutionMode",
+          "required": true,
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "options": [
+                  {
+                    "displayName": "VALIDATE_ONLY",
+                    "value": "VALIDATE_ONLY"
+                  },
+                  {
+                    "displayName": "VALIDATE_AND_EXECUTE",
+                    "value": "VALIDATE_AND_EXECUTE"
+                  }
+                ],
+                "otherValuesAllowed": false,
+                "type": "oneOf"
+              }
+            }
+          }
+        },
+        "governanceStatus": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "GovernanceStatus",
+          "required": true,
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "options": [
+                  {
+                    "displayName": "admitted",
+                    "value": "admitted"
+                  },
+                  {
+                    "displayName": "passed",
+                    "value": "passed"
+                  },
+                  {
+                    "displayName": "recorded",
+                    "value": "recorded"
+                  },
+                  {
+                    "displayName": "blocked",
+                    "value": "blocked"
+                  }
+                ],
+                "otherValuesAllowed": false,
+                "type": "oneOf"
+              }
+            }
+          }
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "reviewTimestamp": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "ReviewTimestamp",
+          "required": true,
+          "typeClasses": []
+        },
+        "reviewerId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ReviewerId",
+          "required": true,
+          "typeClasses": []
+        },
+        "updatedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "UpdatedAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "validationDigest": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ValidationDigest",
+          "required": true,
+          "typeClasses": []
+        }
+      },
+      "rid": "ri.action.reject-review",
+      "status": "ACTIVE"
+    },
+    "sync-kotodama-registry": {
+      "apiName": "sync-kotodama-registry",
+      "description": "Trigger synchronization of the Kotodama registry, updating the sync timestamp and synced flag.",
+      "displayName": "Sync Kotodama Registry",
+      "operations": [
+        {
+          "objectTypeApiName": "KotodamaRegistry",
+          "type": "createObject"
+        }
+      ],
+      "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "conceptCount": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "ConceptCount",
+          "required": true,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -434,22 +858,49 @@
             }
           }
         },
-        "isFinalized": {
+        "isSynced": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
-          "displayName": "IsFinalized",
+          "displayName": "IsSynced",
           "required": false,
           "typeClasses": []
         },
-        "requesterId": {
+        "lastSyncTimestamp": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "LastSyncTimestamp",
+          "required": true,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "RequesterId",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "registryVersion": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RegistryVersion",
           "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -469,49 +920,49 @@
           "displayName": "ValidationDigest",
           "required": true,
           "typeClasses": []
-        },
-        "withdrawalAmount": {
-          "dataType": {
-            "type": "double"
-          },
-          "description": "",
-          "displayName": "WithdrawalAmount",
-          "required": true,
-          "typeClasses": []
-        },
-        "withdrawalStatus": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "WithdrawalStatus",
-          "required": true,
-          "typeClasses": []
-        },
-        "withdrawalTimestamp": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "WithdrawalTimestamp",
-          "required": false,
-          "typeClasses": []
         }
       },
-      "rid": "ri.action.finalize-withdrawal",
+      "rid": "ri.action.sync-kotodama-registry",
       "status": "ACTIVE"
     },
-    "reject-review": {
-      "apiName": "reject-review",
-      "description": "Reject a pending review record, setting its status to rejected and recording the rejection timestamp.",
-      "displayName": "Reject Review",
+    "verify-wasm-publication": {
+      "apiName": "verify-wasm-publication",
+      "description": "Verify the integrity of a WASM publication by checking the artifact digest and provenance digest.",
+      "displayName": "Verify WASM Publication",
       "operations": [
         {
-          "objectTypeApiName": "ReviewRecord",
+          "objectTypeApiName": "WasmPublication",
           "type": "createObject"
         }
       ],
       "parameters": {
+        "artifactDigest": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ArtifactDigest",
+          "required": true,
+          "typeClasses": []
+        },
+        "buildDurationMs": {
+          "dataType": {
+            "type": "double"
+          },
+          "description": "",
+          "displayName": "BuildDurationMs",
+          "required": false,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -610,373 +1061,39 @@
           "required": false,
           "typeClasses": []
         },
-        "reviewScore": {
-          "dataType": {
-            "type": "double"
-          },
-          "description": "",
-          "displayName": "ReviewScore",
-          "required": true,
-          "typeClasses": []
-        },
-        "reviewStatus": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "ReviewStatus",
-          "required": true,
-          "typeClasses": []
-        },
-        "reviewTimestamp": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "ReviewTimestamp",
+          "displayName": "OntologyVerificationState",
           "required": false,
           "typeClasses": []
         },
-        "reviewerId": {
+        "provenanceDigest": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "ReviewerId",
+          "displayName": "ProvenanceDigest",
           "required": true,
           "typeClasses": []
         },
-        "updatedAt": {
+        "publicationTimestamp": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
-          "displayName": "UpdatedAt",
-          "required": false,
+          "displayName": "PublicationTimestamp",
+          "required": true,
           "typeClasses": []
         },
-        "validationDigest": {
+        "repositoryAnchorId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "ValidationDigest",
-          "required": true,
-          "typeClasses": []
-        }
-      },
-      "rid": "ri.action.reject-review",
-      "status": "ACTIVE"
-    },
-    "sync-kotodama-registry": {
-      "apiName": "sync-kotodama-registry",
-      "description": "Trigger a synchronization of the Kotodama registry between TypeScript and Clojure implementations.",
-      "displayName": "Sync Kotodama Registry",
-      "operations": [
-        {
-          "objectTypeApiName": "KotodamaRegistry",
-          "type": "createObject"
-        }
-      ],
-      "parameters": {
-        "createdAt": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "CreatedAt",
-          "required": true,
-          "typeClasses": []
-        },
-        "egressPermitted": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "EgressPermitted",
-          "required": true,
-          "typeClasses": []
-        },
-        "entityId": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "EntityId",
-          "required": true,
-          "typeClasses": []
-        },
-        "entryCount": {
-          "dataType": {
-            "type": "integer"
-          },
-          "description": "",
-          "displayName": "EntryCount",
-          "required": true,
-          "typeClasses": []
-        },
-        "executionMode": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "ExecutionMode",
-          "required": true,
-          "typeClasses": [],
-          "validation": {
-            "defaultValidation": {
-              "allowedValues": {
-                "options": [
-                  {
-                    "displayName": "VALIDATE_ONLY",
-                    "value": "VALIDATE_ONLY"
-                  },
-                  {
-                    "displayName": "VALIDATE_AND_EXECUTE",
-                    "value": "VALIDATE_AND_EXECUTE"
-                  }
-                ],
-                "otherValuesAllowed": false,
-                "type": "oneOf"
-              }
-            }
-          }
-        },
-        "governanceStatus": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "GovernanceStatus",
-          "required": true,
-          "typeClasses": [],
-          "validation": {
-            "defaultValidation": {
-              "allowedValues": {
-                "options": [
-                  {
-                    "displayName": "admitted",
-                    "value": "admitted"
-                  },
-                  {
-                    "displayName": "passed",
-                    "value": "passed"
-                  },
-                  {
-                    "displayName": "recorded",
-                    "value": "recorded"
-                  },
-                  {
-                    "displayName": "blocked",
-                    "value": "blocked"
-                  }
-                ],
-                "otherValuesAllowed": false,
-                "type": "oneOf"
-              }
-            }
-          }
-        },
-        "isSynced": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "IsSynced",
-          "required": false,
-          "typeClasses": []
-        },
-        "lastSyncTimestamp": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "LastSyncTimestamp",
-          "required": true,
-          "typeClasses": []
-        },
-        "parityScore": {
-          "dataType": {
-            "type": "double"
-          },
-          "description": "",
-          "displayName": "ParityScore",
-          "required": false,
-          "typeClasses": []
-        },
-        "registryName": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "RegistryName",
-          "required": true,
-          "typeClasses": []
-        },
-        "updatedAt": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "UpdatedAt",
-          "required": false,
-          "typeClasses": []
-        },
-        "validationDigest": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "ValidationDigest",
-          "required": true,
-          "typeClasses": []
-        }
-      },
-      "rid": "ri.action.sync-kotodama-registry",
-      "status": "ACTIVE"
-    },
-    "verify-wasm-publication": {
-      "apiName": "verify-wasm-publication",
-      "description": "Verify a WASM publication by checking its provenance and publication hashes against the build pipeline.",
-      "displayName": "Verify WASM Publication",
-      "operations": [
-        {
-          "objectTypeApiName": "WasmPublication",
-          "type": "createObject"
-        }
-      ],
-      "parameters": {
-        "buildTimestamp": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "BuildTimestamp",
-          "required": true,
-          "typeClasses": []
-        },
-        "createdAt": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "CreatedAt",
-          "required": true,
-          "typeClasses": []
-        },
-        "egressPermitted": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "EgressPermitted",
-          "required": true,
-          "typeClasses": []
-        },
-        "entityId": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "EntityId",
-          "required": true,
-          "typeClasses": []
-        },
-        "executionMode": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "ExecutionMode",
-          "required": true,
-          "typeClasses": [],
-          "validation": {
-            "defaultValidation": {
-              "allowedValues": {
-                "options": [
-                  {
-                    "displayName": "VALIDATE_ONLY",
-                    "value": "VALIDATE_ONLY"
-                  },
-                  {
-                    "displayName": "VALIDATE_AND_EXECUTE",
-                    "value": "VALIDATE_AND_EXECUTE"
-                  }
-                ],
-                "otherValuesAllowed": false,
-                "type": "oneOf"
-              }
-            }
-          }
-        },
-        "governanceStatus": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "GovernanceStatus",
-          "required": true,
-          "typeClasses": [],
-          "validation": {
-            "defaultValidation": {
-              "allowedValues": {
-                "options": [
-                  {
-                    "displayName": "admitted",
-                    "value": "admitted"
-                  },
-                  {
-                    "displayName": "passed",
-                    "value": "passed"
-                  },
-                  {
-                    "displayName": "recorded",
-                    "value": "recorded"
-                  },
-                  {
-                    "displayName": "blocked",
-                    "value": "blocked"
-                  }
-                ],
-                "otherValuesAllowed": false,
-                "type": "oneOf"
-              }
-            }
-          }
-        },
-        "isVerified": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "IsVerified",
-          "required": false,
-          "typeClasses": []
-        },
-        "provenanceUri": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "ProvenanceUri",
-          "required": true,
-          "typeClasses": []
-        },
-        "publicationHash": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "PublicationHash",
-          "required": true,
-          "typeClasses": []
-        },
-        "publicationUri": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "PublicationUri",
+          "displayName": "RepositoryAnchorId",
           "required": false,
           "typeClasses": []
         },
@@ -1005,117 +1122,109 @@
   },
   "actionTypesFullMetadata": {},
   "interfaceTypes": {
-    "DomainGovernedArtifact": {
+    "gov.DomainGovernedArtifact": {
       "allExtendsInterfaces": [],
       "allLinks": {},
       "allProperties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "allPropertiesV2": {},
-      "apiName": "DomainGovernedArtifact",
-      "description": "Common governed interface for network-awai/app-kiyo under ADR-2608130100 and ADR-0093.",
+      "apiName": "gov.DomainGovernedArtifact",
+      "description": "Canonical governed artifact interface imported from west-manifest governance-core.",
       "displayName": "DomainGovernedArtifact",
       "extendsInterfaces": [],
       "implementedByObjectTypes": [],
       "links": {},
       "properties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "propertiesV2": {},
-      "rid": "ri.interface.DomainGovernedArtifact"
+      "rid": "ri.interface.gov.DomainGovernedArtifact"
     }
   },
   "objectTypes": {
     "KotodamaRegistry": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1128,7 +1237,7 @@
           "cardinality": "ONE",
           "displayName": "xrpcEndpoint",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.XrpcEndpoint.xrpc-serves-registry.KotodamaRegistry",
+          "linkTypeRid": "ri.XrpcEndpoint.endpoint-syncs-registry.KotodamaRegistry",
           "objectTypeApiName": "XrpcEndpoint",
           "status": "ACTIVE"
         }
@@ -1137,7 +1246,7 @@
         "aliases": [],
         "apiName": "KotodamaRegistry",
         "datasources": [],
-        "description": "A Kotodama S-form registry entry tracking review and paper registry parity between TypeScript and Clojure implementations.",
+        "description": "The Kotodama S-form registry tracking kotoba concept parity and registry synchronization state.",
         "displayName": "Kotodama Registry",
         "icon": {
           "color": "#2D72D2",
@@ -1147,6 +1256,30 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.KotodamaRegistry.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "conceptCount": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "ConceptCount",
+            "rid": "ri.KotodamaRegistry.conceptCount",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1177,18 +1310,6 @@
             },
             "displayName": "EntityId",
             "rid": "ri.KotodamaRegistry.entityId",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "entryCount": {
-            "dataType": {
-              "type": "integer"
-            },
-            "displayName": "EntryCount",
-            "rid": "ri.KotodamaRegistry.entryCount",
             "status": {
               "type": "active"
             },
@@ -1243,24 +1364,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "parityScore": {
+          "ontologyVerificationState": {
             "dataType": {
-              "type": "double"
+              "type": "string"
             },
-            "displayName": "ParityScore",
-            "rid": "ri.KotodamaRegistry.parityScore",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.KotodamaRegistry.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "registryName": {
+          "registryVersion": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "RegistryName",
-            "rid": "ri.KotodamaRegistry.registryName",
+            "displayName": "RegistryVersion",
+            "rid": "ri.KotodamaRegistry.registryVersion",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.KotodamaRegistry.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1301,7 +1434,7 @@
     "PaperArtifact": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1324,13 +1457,31 @@
           "linkTypeRid": "ri.PaperArtifact.paper-has-withdrawal.WithdrawalRecord",
           "objectTypeApiName": "WithdrawalRecord",
           "status": "ACTIVE"
+        },
+        {
+          "apiName": "repositoryAnchor",
+          "cardinality": "ONE",
+          "displayName": "repositoryAnchor",
+          "foreignKeyPropertyApiName": "repositoryAnchorId",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.kiyo-aiueos-ontology-to-repository-anchor.PaperArtifact",
+          "objectTypeApiName": "gov.RepositoryAnchor",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "canonicalDomain",
+          "cardinality": "ONE",
+          "displayName": "canonicalDomain",
+          "foreignKeyPropertyApiName": "canonicalTargetId",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.kiyo-aiueos-ontology-to-canonical-parent.PaperArtifact",
+          "objectTypeApiName": "oac.SekaiShushuDomain",
+          "status": "ACTIVE"
         }
       ],
       "objectType": {
         "aliases": [],
         "apiName": "PaperArtifact",
         "datasources": [],
-        "description": "A scholarly or technical paper artifact registered in the Kiyo system, linked to reviews and withdrawals.",
+        "description": "A scholarly paper artifact tracked through the Kiyo AIUEOS pipeline, from submission through review and publication.",
         "displayName": "Paper Artifact",
         "icon": {
           "color": "#2D72D2",
@@ -1340,12 +1491,36 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "citationCount": {
+          "abstract": {
             "dataType": {
-              "type": "integer"
+              "type": "string"
             },
-            "displayName": "CitationCount",
-            "rid": "ri.PaperArtifact.citationCount",
+            "displayName": "Abstract",
+            "rid": "ri.PaperArtifact.abstract",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "archiveStatus": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ArchiveStatus",
+            "rid": "ri.PaperArtifact.archiveStatus",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.PaperArtifact.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1424,24 +1599,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "paperAbstract": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "PaperAbstract",
-            "rid": "ri.PaperArtifact.paperAbstract",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.PaperArtifact.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "paperTitle": {
+          "repositoryAnchorId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "PaperTitle",
-            "rid": "ri.PaperArtifact.paperTitle",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.PaperArtifact.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "reviewCount": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "ReviewCount",
+            "rid": "ri.PaperArtifact.reviewCount",
             "status": {
               "type": "active"
             },
@@ -1454,6 +1641,18 @@
             },
             "displayName": "SubmissionTimestamp",
             "rid": "ri.PaperArtifact.submissionTimestamp",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "title": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Title",
+            "rid": "ri.PaperArtifact.title",
             "status": {
               "type": "active"
             },
@@ -1494,7 +1693,7 @@
     "ReviewRecord": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1515,7 +1714,7 @@
           "apiName": "wasmPublications",
           "cardinality": "MANY",
           "displayName": "wasmPublications",
-          "linkTypeRid": "ri.ReviewRecord.review-linked-to-wasm.WasmPublication",
+          "linkTypeRid": "ri.ReviewRecord.review-validates-wasm.WasmPublication",
           "objectTypeApiName": "WasmPublication",
           "status": "ACTIVE"
         }
@@ -1524,7 +1723,7 @@
         "aliases": [],
         "apiName": "ReviewRecord",
         "datasources": [],
-        "description": "A review artifact produced by the kiyo_review AIUEOS pipeline, tracking review status and provenance.",
+        "description": "A peer review record for a paper artifact, capturing reviewer decisions and validation digests.",
         "displayName": "Review Record",
         "icon": {
           "color": "#2D72D2",
@@ -1534,12 +1733,36 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.ReviewRecord.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
             },
             "displayName": "CreatedAt",
             "rid": "ri.ReviewRecord.createdAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "decision": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Decision",
+            "rid": "ri.ReviewRecord.decision",
             "status": {
               "type": "active"
             },
@@ -1594,36 +1817,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isPublished": {
-            "dataType": {
-              "type": "boolean"
-            },
-            "displayName": "IsPublished",
-            "rid": "ri.ReviewRecord.isPublished",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "reviewScore": {
-            "dataType": {
-              "type": "double"
-            },
-            "displayName": "ReviewScore",
-            "rid": "ri.ReviewRecord.reviewScore",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "reviewStatus": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ReviewStatus",
-            "rid": "ri.ReviewRecord.reviewStatus",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.ReviewRecord.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.ReviewRecord.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1688,7 +1899,7 @@
     "WasmPublication": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1701,17 +1912,16 @@
           "cardinality": "ONE",
           "displayName": "reviewRecord",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.ReviewRecord.review-linked-to-wasm.WasmPublication",
+          "linkTypeRid": "ri.ReviewRecord.review-validates-wasm.WasmPublication",
           "objectTypeApiName": "ReviewRecord",
           "status": "ACTIVE"
         },
         {
-          "apiName": "withdrawalRecord",
-          "cardinality": "ONE",
-          "displayName": "withdrawalRecord",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.WithdrawalRecord.withdrawal-linked-to-wasm.WasmPublication",
-          "objectTypeApiName": "WithdrawalRecord",
+          "apiName": "xrpcEndpoints",
+          "cardinality": "MANY",
+          "displayName": "xrpcEndpoints",
+          "linkTypeRid": "ri.WasmPublication.wasm-syncs-endpoint.XrpcEndpoint",
+          "objectTypeApiName": "XrpcEndpoint",
           "status": "ACTIVE"
         }
       ],
@@ -1719,7 +1929,7 @@
         "aliases": [],
         "apiName": "WasmPublication",
         "datasources": [],
-        "description": "A WebAssembly publication artifact with provenance and publication metadata from the AIUEOS build pipeline.",
+        "description": "A WebAssembly publication artifact with provenance tracking and publication metadata.",
         "displayName": "WASM Publication",
         "icon": {
           "color": "#2D72D2",
@@ -1729,12 +1939,36 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "buildTimestamp": {
+          "artifactDigest": {
             "dataType": {
-              "type": "timestamp"
+              "type": "string"
             },
-            "displayName": "BuildTimestamp",
-            "rid": "ri.WasmPublication.buildTimestamp",
+            "displayName": "ArtifactDigest",
+            "rid": "ri.WasmPublication.artifactDigest",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "buildDurationMs": {
+            "dataType": {
+              "type": "double"
+            },
+            "displayName": "BuildDurationMs",
+            "rid": "ri.WasmPublication.buildDurationMs",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.WasmPublication.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1801,48 +2035,60 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isVerified": {
+          "isPublished": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "IsVerified",
-            "rid": "ri.WasmPublication.isVerified",
+            "displayName": "IsPublished",
+            "rid": "ri.WasmPublication.isPublished",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "provenanceUri": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ProvenanceUri",
-            "rid": "ri.WasmPublication.provenanceUri",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.WasmPublication.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "publicationHash": {
+          "provenanceDigest": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "PublicationHash",
-            "rid": "ri.WasmPublication.publicationHash",
+            "displayName": "ProvenanceDigest",
+            "rid": "ri.WasmPublication.provenanceDigest",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "publicationUri": {
+          "publicationTimestamp": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "PublicationTimestamp",
+            "rid": "ri.WasmPublication.publicationTimestamp",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "PublicationUri",
-            "rid": "ri.WasmPublication.publicationUri",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.WasmPublication.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1883,7 +2129,7 @@
     "WithdrawalRecord": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1899,21 +2145,13 @@
           "linkTypeRid": "ri.PaperArtifact.paper-has-withdrawal.WithdrawalRecord",
           "objectTypeApiName": "PaperArtifact",
           "status": "ACTIVE"
-        },
-        {
-          "apiName": "wasmPublications",
-          "cardinality": "MANY",
-          "displayName": "wasmPublications",
-          "linkTypeRid": "ri.WithdrawalRecord.withdrawal-linked-to-wasm.WasmPublication",
-          "objectTypeApiName": "WasmPublication",
-          "status": "ACTIVE"
         }
       ],
       "objectType": {
         "aliases": [],
         "apiName": "WithdrawalRecord",
         "datasources": [],
-        "description": "A withdrawal artifact produced by the kiyo_withdraw AIUEOS pipeline, tracking withdrawal status and provenance.",
+        "description": "A withdrawal record for a paper artifact, tracking the finalization of withdrawal workflows.",
         "displayName": "Withdrawal Record",
         "icon": {
           "color": "#2D72D2",
@@ -1923,6 +2161,18 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.WithdrawalRecord.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1971,12 +2221,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "finalizedTimestamp": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "FinalizedTimestamp",
+            "rid": "ri.WithdrawalRecord.finalizedTimestamp",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "governanceStatus": {
             "dataType": {
               "type": "string"
             },
             "displayName": "GovernanceStatus",
             "rid": "ri.WithdrawalRecord.governanceStatus",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "initiatingAgentId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "InitiatingAgentId",
+            "rid": "ri.WithdrawalRecord.initiatingAgentId",
             "status": {
               "type": "active"
             },
@@ -1995,12 +2269,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "requesterId": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "RequesterId",
-            "rid": "ri.WithdrawalRecord.requesterId",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.WithdrawalRecord.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.WithdrawalRecord.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -2031,36 +2317,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "withdrawalAmount": {
-            "dataType": {
-              "type": "double"
-            },
-            "displayName": "WithdrawalAmount",
-            "rid": "ri.WithdrawalRecord.withdrawalAmount",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "withdrawalStatus": {
+          "withdrawalReason": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "WithdrawalStatus",
-            "rid": "ri.WithdrawalRecord.withdrawalStatus",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "withdrawalTimestamp": {
-            "dataType": {
-              "type": "timestamp"
-            },
-            "displayName": "WithdrawalTimestamp",
-            "rid": "ri.WithdrawalRecord.withdrawalTimestamp",
+            "displayName": "WithdrawalReason",
+            "rid": "ri.WithdrawalRecord.withdrawalReason",
             "status": {
               "type": "active"
             },
@@ -2077,7 +2339,7 @@
     "XrpcEndpoint": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -2086,10 +2348,19 @@
       },
       "linkTypes": [
         {
+          "apiName": "wasmPublication",
+          "cardinality": "ONE",
+          "displayName": "wasmPublication",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.WasmPublication.wasm-syncs-endpoint.XrpcEndpoint",
+          "objectTypeApiName": "WasmPublication",
+          "status": "ACTIVE"
+        },
+        {
           "apiName": "kotodamaRegistries",
           "cardinality": "MANY",
           "displayName": "kotodamaRegistries",
-          "linkTypeRid": "ri.XrpcEndpoint.xrpc-serves-registry.KotodamaRegistry",
+          "linkTypeRid": "ri.XrpcEndpoint.endpoint-syncs-registry.KotodamaRegistry",
           "objectTypeApiName": "KotodamaRegistry",
           "status": "ACTIVE"
         }
@@ -2098,7 +2369,7 @@
         "aliases": [],
         "apiName": "XrpcEndpoint",
         "datasources": [],
-        "description": "An XRPC adapter endpoint configuration used for AT Protocol communication in the Kiyo system.",
+        "description": "An XRPC endpoint configuration used for AT Protocol integration and registry synchronization.",
         "displayName": "XRPC Endpoint",
         "icon": {
           "color": "#2D72D2",
@@ -2108,6 +2379,18 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.XrpcEndpoint.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -2192,36 +2475,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "lastHealthCheck": {
+          "lastSyncTimestamp": {
             "dataType": {
               "type": "timestamp"
             },
-            "displayName": "LastHealthCheck",
-            "rid": "ri.XrpcEndpoint.lastHealthCheck",
+            "displayName": "LastSyncTimestamp",
+            "rid": "ri.XrpcEndpoint.lastSyncTimestamp",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "method": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "Method",
-            "rid": "ri.XrpcEndpoint.method",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.XrpcEndpoint.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "responseLatencyMs": {
+          "repositoryAnchorId": {
             "dataType": {
-              "type": "integer"
+              "type": "string"
             },
-            "displayName": "ResponseLatencyMs",
-            "rid": "ri.XrpcEndpoint.responseLatencyMs",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.XrpcEndpoint.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "syncLatencyMs": {
+            "dataType": {
+              "type": "double"
+            },
+            "displayName": "SyncLatencyMs",
+            "rid": "ri.XrpcEndpoint.syncLatencyMs",
             "status": {
               "type": "active"
             },
@@ -2258,54 +2553,176 @@
         "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
+    },
+    "gov.RepositoryAnchor": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "kiyoAiueosOntologyGovernedRecords",
+          "cardinality": "MANY",
+          "displayName": "kiyoAiueosOntologyGovernedRecords",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.kiyo-aiueos-ontology-to-repository-anchor.PaperArtifact",
+          "objectTypeApiName": "PaperArtifact",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "gov.RepositoryAnchor",
+        "datasources": [],
+        "displayName": "Repository Anchor",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "repoId",
+        "properties": {
+          "org": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Owned Organization",
+            "rid": "ri.gov.RepositoryAnchor.org",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repoId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Repository ID",
+            "rid": "ri.gov.RepositoryAnchor.repoId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "verificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Verification State",
+            "rid": "ri.gov.RepositoryAnchor.verificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.gov.RepositoryAnchor",
+        "status": "ACTIVE",
+        "titleProperty": "repoId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "oac.SekaiShushuDomain": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "kiyoAiueosOntologyDomainItems",
+          "cardinality": "MANY",
+          "displayName": "kiyoAiueosOntologyDomainItems",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.kiyo-aiueos-ontology-to-canonical-parent.PaperArtifact",
+          "objectTypeApiName": "PaperArtifact",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "oac.SekaiShushuDomain",
+        "datasources": [],
+        "displayName": "Sekai Shushu Domain",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "domainId",
+        "properties": {
+          "canonicalCode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Code",
+            "rid": "ri.oac.SekaiShushuDomain.canonicalCode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "domainId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Parent ID",
+            "rid": "ri.oac.SekaiShushuDomain.domainId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.oac.SekaiShushuDomain",
+        "status": "ACTIVE",
+        "titleProperty": "domainId"
+      },
+      "sharedPropertyTypeMapping": {}
     }
   },
   "ontology": {
     "apiName": "networkAwaiAppKiyo",
-    "description": "Ontology for the Kiyo review and withdrawal AIUEOS dApp system, modeling review records, withdrawal records, paper artifacts, WASM publications, and XRPC adapter endpoints.",
-    "displayName": "Kiyo AIUEOS Registry Ontology",
+    "description": "Governed ontology for the Kiyo AIUEOS dapp platform managing scholarly paper artifacts, peer review records, WASM publications, withdrawal workflows, and XRPC endpoint integrations.",
+    "displayName": "Kiyo AIUEOS Ontology",
     "rid": "ri.ontology.main.ontology.network-awai-app-kiyo-v1"
   },
   "queryTypes": {},
   "sharedPropertyTypes": {
-    "egressPermitted": {
-      "apiName": "egressPermitted",
+    "gov.egressPermitted": {
+      "apiName": "gov.egressPermitted",
       "dataType": {
         "type": "boolean"
       },
-      "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-      "displayName": "Egress Permitted",
-      "rid": "ri.spt.egressPermitted",
+      "displayName": "gov.egressPermitted",
+      "rid": "ri.spt.gov.egressPermitted",
       "typeClasses": []
     },
-    "executionMode": {
-      "apiName": "executionMode",
+    "gov.executionMode": {
+      "apiName": "gov.executionMode",
       "dataType": {
         "type": "string"
       },
-      "description": "Palantir OSDK governed execution mode.",
-      "displayName": "Execution Mode",
-      "rid": "ri.spt.executionMode",
+      "displayName": "gov.executionMode",
+      "rid": "ri.spt.gov.executionMode",
       "typeClasses": []
     },
-    "governanceStatus": {
-      "apiName": "governanceStatus",
+    "gov.governanceStatus": {
+      "apiName": "gov.governanceStatus",
       "dataType": {
         "type": "string"
       },
-      "description": "Fail-closed OSDK governance state.",
-      "displayName": "Governance Status",
-      "rid": "ri.spt.governanceStatus",
+      "displayName": "gov.governanceStatus",
+      "rid": "ri.spt.gov.governanceStatus",
       "typeClasses": []
     },
-    "validationDigest": {
-      "apiName": "validationDigest",
+    "gov.validationDigest": {
+      "apiName": "gov.validationDigest",
       "dataType": {
         "type": "string"
       },
-      "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-      "displayName": "Validation Digest",
-      "rid": "ri.spt.validationDigest",
+      "displayName": "gov.validationDigest",
+      "rid": "ri.spt.gov.validationDigest",
       "typeClasses": []
     }
   },

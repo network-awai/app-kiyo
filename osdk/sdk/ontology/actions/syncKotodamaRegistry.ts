@@ -11,6 +11,18 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace syncKotodamaRegistry {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    conceptCount: {
+      displayName: 'ConceptCount';
+      multiplicity: false;
+      nullable: false;
+      type: 'integer';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -28,12 +40,6 @@ export namespace syncKotodamaRegistry {
       multiplicity: false;
       nullable: false;
       type: 'string';
-    };
-    entryCount: {
-      displayName: 'EntryCount';
-      multiplicity: false;
-      nullable: false;
-      type: 'integer';
     };
     executionMode: {
       displayName: 'ExecutionMode';
@@ -59,16 +65,22 @@ export namespace syncKotodamaRegistry {
       nullable: false;
       type: 'timestamp';
     };
-    parityScore: {
-      displayName: 'ParityScore';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
-      type: 'double';
+      type: 'string';
     };
-    registryName: {
-      displayName: 'RegistryName';
+    registryVersion: {
+      displayName: 'RegistryVersion';
       multiplicity: false;
       nullable: false;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     updatedAt: {
@@ -86,16 +98,18 @@ export namespace syncKotodamaRegistry {
   };
 
   /**
-   * Trigger a synchronization of the Kotodama registry between TypeScript and Clojure implementations.
+   * Trigger synchronization of the Kotodama registry, updating the sync timestamp and synced flag.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly conceptCount: ActionParam.PrimitiveType<'integer'>;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
     readonly entityId: ActionParam.PrimitiveType<'string'>;
-
-    readonly entryCount: ActionParam.PrimitiveType<'integer'>;
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
@@ -105,9 +119,11 @@ export namespace syncKotodamaRegistry {
 
     readonly lastSyncTimestamp: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly parityScore?: ActionParam.PrimitiveType<'double'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly registryName: ActionParam.PrimitiveType<'string'>;
+    readonly registryVersion: ActionParam.PrimitiveType<'string'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +133,7 @@ export namespace syncKotodamaRegistry {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Trigger a synchronization of the Kotodama registry between TypeScript and Clojure implementations.
+     * Trigger synchronization of the Kotodama registry, updating the sync timestamp and synced flag.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: syncKotodamaRegistry.Params,
@@ -132,29 +148,31 @@ export namespace syncKotodamaRegistry {
 }
 
 /**
- * Trigger a synchronization of the Kotodama registry between TypeScript and Clojure implementations.
+ * Trigger synchronization of the Kotodama registry, updating the sync timestamp and synced flag.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"integer">} conceptCount
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
- * @param {ActionParam.PrimitiveType<"integer">} entryCount
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
  * @param {ActionParam.PrimitiveType<"boolean">} [isSynced]
  * @param {ActionParam.PrimitiveType<"timestamp">} lastSyncTimestamp
- * @param {ActionParam.PrimitiveType<"double">} [parityScore]
- * @param {ActionParam.PrimitiveType<"string">} registryName
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} registryVersion
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface syncKotodamaRegistry extends ActionDefinition<syncKotodamaRegistry.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'syncKotodamaRegistry';
-    description: 'Trigger a synchronization of the Kotodama registry between TypeScript and Clojure implementations.';
+    description: 'Trigger synchronization of the Kotodama registry, updating the sync timestamp and synced flag.';
     displayName: 'Sync Kotodama Registry';
     modifiedEntities: {
       KotodamaRegistry: {

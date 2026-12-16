@@ -2,121 +2,141 @@
 ; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
 ; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
 
-(ontology network.awai.kiyoaiueosregistry.ontology
+(ontology network.awai.kiyoaiueosontology.ontology
   (:version 1)
   (:schema-version "kotoba/oac/v1")
   (:status :active-companion)
-  (:as-of "2026-12-15")
+  (:verification-state :hypothesis)
+  (:as-of "2026-12-16")
   (:authority "network-awai/app-kiyo")
-  (:iri-base "https://itonami.cloud/ns/kiyo-aiueos-registry#")
+  (:iri-base "https://itonami.cloud/ns/kiyo-aiueos-ontology#")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba" "itonami/ontology/oac-keisan-shushu.kotoba"])
 
-  (class :kiyo-aiueos-registry/ReviewRecord
+  (class :kiyo-aiueos-ontology/PaperArtifact
     (:extends [:kotoba/Resource])
-    (:implements [:kiyo-aiueos-registry/DomainGovernedArtifact])
-    (:primary-key :kiyo-aiueos-registry/entityId)
-    (:required [:kiyo-aiueos-registry/entityId :kiyo-aiueos-registry/reviewStatus :kiyo-aiueos-registry/reviewScore :kiyo-aiueos-registry/reviewerId :kiyo-aiueos-registry/reviewTimestamp :kiyo-aiueos-registry/isPublished])
-    (:invariant "A review record must have a reviewerId and reviewTimestamp before its status can transition to approved or rejected.")
-    (:meaning "Governs the lifecycle of review records from submission through approval or rejection."))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :kiyo-aiueos-ontology/entityId)
+    (:required [:kiyo-aiueos-ontology/entityId :kiyo-aiueos-ontology/title :kiyo-aiueos-ontology/abstract :kiyo-aiueos-ontology/submissionTimestamp :kiyo-aiueos-ontology/archiveStatus :kiyo-aiueos-ontology/reviewCount :kiyo-aiueos-ontology/isArchived])
+    (:invariant "A PaperArtifact must have at least one ReviewRecord before it can transition to archived status.")
+    (:meaning "governs the lifecycle of scholarly paper artifacts from submission through review to archival"))
 
-  (class :kiyo-aiueos-registry/WithdrawalRecord
+  (class :kiyo-aiueos-ontology/ReviewRecord
     (:extends [:kotoba/Resource])
-    (:implements [:kiyo-aiueos-registry/DomainGovernedArtifact])
-    (:primary-key :kiyo-aiueos-registry/entityId)
-    (:required [:kiyo-aiueos-registry/entityId :kiyo-aiueos-registry/withdrawalStatus :kiyo-aiueos-registry/withdrawalAmount :kiyo-aiueos-registry/requesterId :kiyo-aiueos-registry/withdrawalTimestamp :kiyo-aiueos-registry/isFinalized])
-    (:invariant "A withdrawal record cannot be finalized unless its withdrawalAmount is positive and requesterId is non-empty.")
-    (:meaning "Ensures withdrawal records are properly finalized with verified amounts and requester identity."))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :kiyo-aiueos-ontology/entityId)
+    (:required [:kiyo-aiueos-ontology/entityId :kiyo-aiueos-ontology/reviewerId :kiyo-aiueos-ontology/decision :kiyo-aiueos-ontology/reviewTimestamp])
+    (:invariant "A ReviewRecord decision must be either approve or reject; no intermediate states are permitted.")
+    (:meaning "encapsulates the binary approve/reject decision logic for peer review records"))
 
-  (class :kiyo-aiueos-registry/PaperArtifact
+  (class :kiyo-aiueos-ontology/WasmPublication
     (:extends [:kotoba/Resource])
-    (:implements [:kiyo-aiueos-registry/DomainGovernedArtifact])
-    (:primary-key :kiyo-aiueos-registry/entityId)
-    (:required [:kiyo-aiueos-registry/entityId :kiyo-aiueos-registry/paperTitle :kiyo-aiueos-registry/paperAbstract :kiyo-aiueos-registry/submissionTimestamp :kiyo-aiueos-registry/citationCount :kiyo-aiueos-registry/isArchived])
-    (:invariant "A WasmPublication must have both provenanceUri and publicationUri populated before verification can succeed.")
-    (:meaning "Maintains the integrity chain from WASM build through provenance and publication records."))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :kiyo-aiueos-ontology/entityId)
+    (:required [:kiyo-aiueos-ontology/entityId :kiyo-aiueos-ontology/artifactDigest :kiyo-aiueos-ontology/publicationTimestamp :kiyo-aiueos-ontology/provenanceDigest :kiyo-aiueos-ontology/isPublished :kiyo-aiueos-ontology/buildDurationMs])
+    (:invariant "A WasmPublication must have a valid artifactDigest and provenanceDigest before publication.")
+    (:meaning "tracks the provenance chain and integrity verification for compiled WASM artifacts"))
 
-  (class :kiyo-aiueos-registry/WasmPublication
+  (class :kiyo-aiueos-ontology/WithdrawalRecord
     (:extends [:kotoba/Resource])
-    (:implements [:kiyo-aiueos-registry/DomainGovernedArtifact])
-    (:primary-key :kiyo-aiueos-registry/entityId)
-    (:required [:kiyo-aiueos-registry/entityId :kiyo-aiueos-registry/publicationHash :kiyo-aiueos-registry/buildTimestamp :kiyo-aiueos-registry/provenanceUri :kiyo-aiueos-registry/publicationUri :kiyo-aiueos-registry/isVerified])
-    (:invariant "A KotodamaRegistry entry must have parityScore >= 0.95 and isSynced = true to be considered production-ready.")
-    (:meaning "Enforces parity between TypeScript and Clojure implementations of review and paper registries."))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :kiyo-aiueos-ontology/entityId)
+    (:required [:kiyo-aiueos-ontology/entityId :kiyo-aiueos-ontology/withdrawalReason :kiyo-aiueos-ontology/finalizedTimestamp :kiyo-aiueos-ontology/isFinalized :kiyo-aiueos-ontology/initiatingAgentId])
+    (:invariant "A WithdrawalRecord can only be finalized once and must have a non-empty withdrawalReason.")
+    (:meaning "governs the finalization workflow for paper withdrawal records"))
 
-  (class :kiyo-aiueos-registry/XrpcEndpoint
+  (class :kiyo-aiueos-ontology/XrpcEndpoint
     (:extends [:kotoba/Resource])
-    (:implements [:kiyo-aiueos-registry/DomainGovernedArtifact])
-    (:primary-key :kiyo-aiueos-registry/entityId)
-    (:required [:kiyo-aiueos-registry/entityId :kiyo-aiueos-registry/endpointUrl :kiyo-aiueos-registry/method :kiyo-aiueos-registry/responseLatencyMs :kiyo-aiueos-registry/lastHealthCheck :kiyo-aiueos-registry/isOperational])
-    (:invariant "An XrpcEndpoint must have a lastHealthCheck within the last 24 hours to maintain isOperational status.")
-    (:meaning "Monitors XRPC endpoint availability and operational status for AT Protocol communication."))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :kiyo-aiueos-ontology/entityId)
+    (:required [:kiyo-aiueos-ontology/entityId :kiyo-aiueos-ontology/endpointUrl :kiyo-aiueos-ontology/isOperational :kiyo-aiueos-ontology/lastSyncTimestamp :kiyo-aiueos-ontology/syncLatencyMs])
+    (:invariant "An XrpcEndpoint must be operational before it can participate in registry synchronization.")
+    (:meaning "manages the synchronization state between XRPC endpoints and the Kotodama registry"))
 
-  (class :kiyo-aiueos-registry/KotodamaRegistry
+  (class :kiyo-aiueos-ontology/KotodamaRegistry
     (:extends [:kotoba/Resource])
-    (:implements [:kiyo-aiueos-registry/DomainGovernedArtifact])
-    (:primary-key :kiyo-aiueos-registry/entityId)
-    (:required [:kiyo-aiueos-registry/entityId :kiyo-aiueos-registry/registryName :kiyo-aiueos-registry/entryCount :kiyo-aiueos-registry/lastSyncTimestamp :kiyo-aiueos-registry/parityScore :kiyo-aiueos-registry/isSynced])
-    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
-    (:meaning "A Kotodama S-form registry entry tracking review and paper registry parity between TypeScript and Clojure implementations."))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :kiyo-aiueos-ontology/entityId)
+    (:required [:kiyo-aiueos-ontology/entityId :kiyo-aiueos-ontology/registryVersion :kiyo-aiueos-ontology/conceptCount :kiyo-aiueos-ontology/lastSyncTimestamp :kiyo-aiueos-ontology/isSynced])
+    (:invariant "The KotodamaRegistry conceptCount must match the number of active kotoba concepts in the S-form specification.")
+    (:meaning "ensures parity between kotoba S-form specifications and the Kotodama registry state"))
 
-  (relation :kiyo-aiueos-registry/paperHasReview
-    (:from :kiyo-aiueos-registry/PaperArtifact)
-    (:to :kiyo-aiueos-registry/ReviewRecord)
-    (:foreign-key :kiyo-aiueos-registry/entityId))
+  (relation :kiyo-aiueos-ontology/paperHasReview
+    (:from :kiyo-aiueos-ontology/PaperArtifact)
+    (:to :kiyo-aiueos-ontology/ReviewRecord)
+    (:foreign-key :kiyo-aiueos-ontology/entityId))
 
-  (relation :kiyo-aiueos-registry/paperHasWithdrawal
-    (:from :kiyo-aiueos-registry/PaperArtifact)
-    (:to :kiyo-aiueos-registry/WithdrawalRecord)
-    (:foreign-key :kiyo-aiueos-registry/entityId))
+  (relation :kiyo-aiueos-ontology/paperHasWithdrawal
+    (:from :kiyo-aiueos-ontology/PaperArtifact)
+    (:to :kiyo-aiueos-ontology/WithdrawalRecord)
+    (:foreign-key :kiyo-aiueos-ontology/entityId))
 
-  (relation :kiyo-aiueos-registry/reviewLinkedToWasm
-    (:from :kiyo-aiueos-registry/ReviewRecord)
-    (:to :kiyo-aiueos-registry/WasmPublication)
-    (:foreign-key :kiyo-aiueos-registry/entityId))
+  (relation :kiyo-aiueos-ontology/reviewValidatesWasm
+    (:from :kiyo-aiueos-ontology/ReviewRecord)
+    (:to :kiyo-aiueos-ontology/WasmPublication)
+    (:foreign-key :kiyo-aiueos-ontology/entityId))
 
-  (relation :kiyo-aiueos-registry/withdrawalLinkedToWasm
-    (:from :kiyo-aiueos-registry/WithdrawalRecord)
-    (:to :kiyo-aiueos-registry/WasmPublication)
-    (:foreign-key :kiyo-aiueos-registry/entityId))
+  (relation :kiyo-aiueos-ontology/wasmSyncsEndpoint
+    (:from :kiyo-aiueos-ontology/WasmPublication)
+    (:to :kiyo-aiueos-ontology/XrpcEndpoint)
+    (:foreign-key :kiyo-aiueos-ontology/entityId))
 
-  (relation :kiyo-aiueos-registry/xrpcServesRegistry
-    (:from :kiyo-aiueos-registry/XrpcEndpoint)
-    (:to :kiyo-aiueos-registry/KotodamaRegistry)
-    (:foreign-key :kiyo-aiueos-registry/entityId))
+  (relation :kiyo-aiueos-ontology/endpointSyncsRegistry
+    (:from :kiyo-aiueos-ontology/XrpcEndpoint)
+    (:to :kiyo-aiueos-ontology/KotodamaRegistry)
+    (:foreign-key :kiyo-aiueos-ontology/entityId))
 
-  (action :kiyo-aiueos-registry/approve-review
-    (:target :kiyo-aiueos-registry/ReviewRecord)
+  (cross-relation :kiyo-aiueos-ontology/kiyoAiueosOntologyToRepositoryAnchor
+    (:from :kiyo-aiueos-ontology/PaperArtifact)
+    (:target-ontology "west-manifest.governance-core")
+    (:to :gov/RepositoryAnchor)
+    (:foreign-key :kiyo-aiueos-ontology/repositoryAnchorId))
+
+  (cross-relation :kiyo-aiueos-ontology/kiyoAiueosOntologyToCanonicalParent
+    (:from :kiyo-aiueos-ontology/PaperArtifact)
+    (:target-ontology "itonami.oac.keisan.shushu")
+    (:to :oac/SekaiShushuDomain)
+    (:foreign-key :kiyo-aiueos-ontology/canonicalTargetId))
+
+  (action :kiyo-aiueos-ontology/approve-review
+    (:target :kiyo-aiueos-ontology/ReviewRecord)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Approve a pending review record, setting its status to approved and marking it as published."))
+    (:meaning "Approve a review record, setting the decision to approved and recording the validation digest."))
 
-  (action :kiyo-aiueos-registry/reject-review
-    (:target :kiyo-aiueos-registry/ReviewRecord)
+  (action :kiyo-aiueos-ontology/reject-review
+    (:target :kiyo-aiueos-ontology/ReviewRecord)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Reject a pending review record, setting its status to rejected and recording the rejection timestamp."))
+    (:meaning "Reject a review record, setting the decision to rejected and recording the rejection rationale."))
 
-  (action :kiyo-aiueos-registry/finalize-withdrawal
-    (:target :kiyo-aiueos-registry/WithdrawalRecord)
+  (action :kiyo-aiueos-ontology/archive-paper
+    (:target :kiyo-aiueos-ontology/PaperArtifact)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Finalize an initiated withdrawal record, marking it as finalized and updating the status to completed."))
+    (:meaning "Archive a paper artifact, marking it as archived and updating the archival status."))
 
-  (action :kiyo-aiueos-registry/verify-wasm-publication
-    (:target :kiyo-aiueos-registry/WasmPublication)
+  (action :kiyo-aiueos-ontology/finalize-withdrawal
+    (:target :kiyo-aiueos-ontology/WithdrawalRecord)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Verify a WASM publication by checking its provenance and publication hashes against the build pipeline."))
+    (:meaning "Finalize a withdrawal record, setting the finalized flag and recording the finalization timestamp."))
 
-  (action :kiyo-aiueos-registry/sync-kotodama-registry
-    (:target :kiyo-aiueos-registry/KotodamaRegistry)
+  (action :kiyo-aiueos-ontology/sync-kotodama-registry
+    (:target :kiyo-aiueos-ontology/KotodamaRegistry)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Trigger a synchronization of the Kotodama registry between TypeScript and Clojure implementations."))
+    (:meaning "Trigger synchronization of the Kotodama registry, updating the sync timestamp and synced flag."))
 
-  (action :kiyo-aiueos-registry/archive-paper
-    (:target :kiyo-aiueos-registry/PaperArtifact)
+  (action :kiyo-aiueos-ontology/verify-wasm-publication
+    (:target :kiyo-aiueos-ontology/WasmPublication)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Archive a paper artifact, marking it as archived and preventing further submissions or withdrawals."))
+    (:meaning "Verify the integrity of a WASM publication by checking the artifact digest and provenance digest."))
 
 )

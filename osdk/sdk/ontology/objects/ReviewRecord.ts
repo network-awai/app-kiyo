@@ -18,15 +18,16 @@ import type {
 
 export namespace ReviewRecord {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
+    | 'decision'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isPublished'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'reviewerId'
-    | 'reviewScore'
-    | 'reviewStatus'
     | 'reviewTimestamp'
     | 'updatedAt'
     | 'validationDigest';
@@ -40,9 +41,21 @@ export namespace ReviewRecord {
     /**
      *   property status: active
      *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'CreatedAt'
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'Decision'
+     */
+    readonly decision: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -70,27 +83,21 @@ export namespace ReviewRecord {
     /**
      *   property status: active
      *
-     *   display name: 'IsPublished'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isPublished: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'ReviewerId'
      */
     readonly reviewerId: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'ReviewScore'
-     */
-    readonly reviewScore: $PropType['double'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'ReviewStatus'
-     */
-    readonly reviewStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -139,7 +146,7 @@ export interface ReviewRecord extends $ObjectTypeDefinition {
     strictProps: ReviewRecord.StrictProps;
     requiredProps: 'entityId';
     apiName: 'ReviewRecord';
-    description: 'A review artifact produced by the kiyo_review AIUEOS pipeline, tracking review status and provenance.';
+    description: 'A peer review record for a paper artifact, capturing reviewer decisions and validation digests.';
     displayName: 'Review Record';
     icon: {
       type: 'blueprint';
@@ -148,10 +155,10 @@ export interface ReviewRecord extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
       paperArtifact: $ObjectMetadata.Link<PaperArtifact, false>;
@@ -164,9 +171,21 @@ export interface ReviewRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'Decision'
+       */
+      decision: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -194,27 +213,21 @@ export interface ReviewRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsPublished'
+       *   display name: 'OntologyVerificationState'
        */
-      isPublished: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'ReviewerId'
        */
       reviewerId: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'ReviewScore'
-       */
-      reviewScore: $PropertyDef<'double', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'ReviewStatus'
-       */
-      reviewStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
