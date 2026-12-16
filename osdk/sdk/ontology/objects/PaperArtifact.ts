@@ -3,6 +3,8 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { ReviewRecord } from './ReviewRecord.js';
 import type { WithdrawalRecord } from './WithdrawalRecord.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,20 +20,26 @@ import type {
 
 export namespace PaperArtifact {
   export type PropertyKeys =
-    | 'citationCount'
+    | 'abstract'
+    | 'archiveStatus'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
     | 'isArchived'
-    | 'paperAbstract'
-    | 'paperTitle'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'reviewCount'
     | 'submissionTimestamp'
+    | 'title'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
     readonly reviewRecords: ReviewRecord.ObjectSet;
     readonly withdrawalRecords: WithdrawalRecord.ObjectSet;
   }
@@ -40,9 +48,21 @@ export namespace PaperArtifact {
     /**
      *   property status: active
      *
-     *   display name: 'CitationCount'
+     *   display name: 'Abstract'
      */
-    readonly citationCount: $PropType['integer'] | undefined;
+    readonly abstract: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ArchiveStatus'
+     */
+    readonly archiveStatus: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -82,21 +102,33 @@ export namespace PaperArtifact {
     /**
      *   property status: active
      *
-     *   display name: 'PaperAbstract'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly paperAbstract: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PaperTitle'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly paperTitle: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ReviewCount'
+     */
+    readonly reviewCount: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'SubmissionTimestamp'
      */
     readonly submissionTimestamp: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'Title'
+     */
+    readonly title: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -139,7 +171,7 @@ export interface PaperArtifact extends $ObjectTypeDefinition {
     strictProps: PaperArtifact.StrictProps;
     requiredProps: 'entityId';
     apiName: 'PaperArtifact';
-    description: 'A scholarly or technical paper artifact registered in the Kiyo system, linked to reviews and withdrawals.';
+    description: 'A scholarly paper artifact tracked through the Kiyo AIUEOS pipeline, from submission through review and publication.';
     displayName: 'Paper Artifact';
     icon: {
       type: 'blueprint';
@@ -148,12 +180,14 @@ export interface PaperArtifact extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
       reviewRecords: $ObjectMetadata.Link<ReviewRecord, true>;
       withdrawalRecords: $ObjectMetadata.Link<WithdrawalRecord, true>;
     };
@@ -164,9 +198,21 @@ export interface PaperArtifact extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CitationCount'
+       *   display name: 'Abstract'
        */
-      citationCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      abstract: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ArchiveStatus'
+       */
+      archiveStatus: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -206,21 +252,33 @@ export interface PaperArtifact extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'PaperAbstract'
+       *   display name: 'OntologyVerificationState'
        */
-      paperAbstract: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PaperTitle'
+       *   display name: 'RepositoryAnchorId'
        */
-      paperTitle: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ReviewCount'
+       */
+      reviewCount: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'SubmissionTimestamp'
        */
       submissionTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'Title'
+       */
+      title: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

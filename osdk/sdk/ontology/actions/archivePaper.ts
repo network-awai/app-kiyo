@@ -11,11 +11,23 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace archivePaper {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    citationCount: {
-      displayName: 'CitationCount';
+    abstract: {
+      displayName: 'Abstract';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    archiveStatus: {
+      displayName: 'ArchiveStatus';
       multiplicity: false;
       nullable: true;
-      type: 'integer';
+      type: 'string';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     createdAt: {
       displayName: 'CreatedAt';
@@ -53,23 +65,35 @@ export namespace archivePaper {
       nullable: true;
       type: 'boolean';
     };
-    paperAbstract: {
-      displayName: 'PaperAbstract';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
-    paperTitle: {
-      displayName: 'PaperTitle';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
+    };
+    reviewCount: {
+      displayName: 'ReviewCount';
+      multiplicity: false;
+      nullable: true;
+      type: 'integer';
     };
     submissionTimestamp: {
       displayName: 'SubmissionTimestamp';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
+    };
+    title: {
+      displayName: 'Title';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -86,10 +110,14 @@ export namespace archivePaper {
   };
 
   /**
-   * Archive a paper artifact, marking it as archived and preventing further submissions or withdrawals.
+   * Archive a paper artifact, marking it as archived and updating the archival status.
    */
   export interface Params {
-    readonly citationCount?: ActionParam.PrimitiveType<'integer'> | null;
+    readonly abstract: ActionParam.PrimitiveType<'string'>;
+
+    readonly archiveStatus?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -103,11 +131,15 @@ export namespace archivePaper {
 
     readonly isArchived?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly paperAbstract: ActionParam.PrimitiveType<'string'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly paperTitle: ActionParam.PrimitiveType<'string'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly reviewCount?: ActionParam.PrimitiveType<'integer'> | null;
 
     readonly submissionTimestamp: ActionParam.PrimitiveType<'timestamp'>;
+
+    readonly title: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +149,7 @@ export namespace archivePaper {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Archive a paper artifact, marking it as archived and preventing further submissions or withdrawals.
+     * Archive a paper artifact, marking it as archived and updating the archival status.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: archivePaper.Params,
@@ -132,29 +164,33 @@ export namespace archivePaper {
 }
 
 /**
- * Archive a paper artifact, marking it as archived and preventing further submissions or withdrawals.
+ * Archive a paper artifact, marking it as archived and updating the archival status.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"integer">} [citationCount]
+ * @param {ActionParam.PrimitiveType<"string">} abstract
+ * @param {ActionParam.PrimitiveType<"string">} [archiveStatus]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
  * @param {ActionParam.PrimitiveType<"boolean">} [isArchived]
- * @param {ActionParam.PrimitiveType<"string">} paperAbstract
- * @param {ActionParam.PrimitiveType<"string">} paperTitle
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"integer">} [reviewCount]
  * @param {ActionParam.PrimitiveType<"timestamp">} submissionTimestamp
+ * @param {ActionParam.PrimitiveType<"string">} title
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface archivePaper extends ActionDefinition<archivePaper.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'archivePaper';
-    description: 'Archive a paper artifact, marking it as archived and preventing further submissions or withdrawals.';
+    description: 'Archive a paper artifact, marking it as archived and updating the archival status.';
     displayName: 'Archive Paper';
     modifiedEntities: {
       PaperArtifact: {

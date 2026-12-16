@@ -11,11 +11,23 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace verifyWasmPublication {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    buildTimestamp: {
-      displayName: 'BuildTimestamp';
+    artifactDigest: {
+      displayName: 'ArtifactDigest';
       multiplicity: false;
       nullable: false;
-      type: 'timestamp';
+      type: 'string';
+    };
+    buildDurationMs: {
+      displayName: 'BuildDurationMs';
+      multiplicity: false;
+      nullable: true;
+      type: 'double';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     createdAt: {
       displayName: 'CreatedAt';
@@ -47,26 +59,32 @@ export namespace verifyWasmPublication {
       nullable: false;
       type: 'string';
     };
-    isVerified: {
-      displayName: 'IsVerified';
+    isPublished: {
+      displayName: 'IsPublished';
       multiplicity: false;
       nullable: true;
       type: 'boolean';
     };
-    provenanceUri: {
-      displayName: 'ProvenanceUri';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    provenanceDigest: {
+      displayName: 'ProvenanceDigest';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    publicationHash: {
-      displayName: 'PublicationHash';
+    publicationTimestamp: {
+      displayName: 'PublicationTimestamp';
       multiplicity: false;
       nullable: false;
-      type: 'string';
+      type: 'timestamp';
     };
-    publicationUri: {
-      displayName: 'PublicationUri';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
       nullable: true;
       type: 'string';
@@ -86,10 +104,14 @@ export namespace verifyWasmPublication {
   };
 
   /**
-   * Verify a WASM publication by checking its provenance and publication hashes against the build pipeline.
+   * Verify the integrity of a WASM publication by checking the artifact digest and provenance digest.
    */
   export interface Params {
-    readonly buildTimestamp: ActionParam.PrimitiveType<'timestamp'>;
+    readonly artifactDigest: ActionParam.PrimitiveType<'string'>;
+
+    readonly buildDurationMs?: ActionParam.PrimitiveType<'double'> | null;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -101,13 +123,15 @@ export namespace verifyWasmPublication {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isVerified?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly isPublished?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly provenanceUri: ActionParam.PrimitiveType<'string'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly publicationHash: ActionParam.PrimitiveType<'string'>;
+    readonly provenanceDigest: ActionParam.PrimitiveType<'string'>;
 
-    readonly publicationUri?: ActionParam.PrimitiveType<'string'> | null;
+    readonly publicationTimestamp: ActionParam.PrimitiveType<'timestamp'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +141,7 @@ export namespace verifyWasmPublication {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Verify a WASM publication by checking its provenance and publication hashes against the build pipeline.
+     * Verify the integrity of a WASM publication by checking the artifact digest and provenance digest.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: verifyWasmPublication.Params,
@@ -132,29 +156,32 @@ export namespace verifyWasmPublication {
 }
 
 /**
- * Verify a WASM publication by checking its provenance and publication hashes against the build pipeline.
+ * Verify the integrity of a WASM publication by checking the artifact digest and provenance digest.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"timestamp">} buildTimestamp
+ * @param {ActionParam.PrimitiveType<"string">} artifactDigest
+ * @param {ActionParam.PrimitiveType<"double">} [buildDurationMs]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isVerified]
- * @param {ActionParam.PrimitiveType<"string">} provenanceUri
- * @param {ActionParam.PrimitiveType<"string">} publicationHash
- * @param {ActionParam.PrimitiveType<"string">} [publicationUri]
+ * @param {ActionParam.PrimitiveType<"boolean">} [isPublished]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} provenanceDigest
+ * @param {ActionParam.PrimitiveType<"timestamp">} publicationTimestamp
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface verifyWasmPublication extends ActionDefinition<verifyWasmPublication.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'verifyWasmPublication';
-    description: 'Verify a WASM publication by checking its provenance and publication hashes against the build pipeline.';
+    description: 'Verify the integrity of a WASM publication by checking the artifact digest and provenance digest.';
     displayName: 'Verify WASM Publication';
     modifiedEntities: {
       WasmPublication: {

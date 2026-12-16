@@ -11,6 +11,12 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace finalizeWithdrawal {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -35,22 +41,40 @@ export namespace finalizeWithdrawal {
       nullable: false;
       type: 'string';
     };
+    finalizedTimestamp: {
+      displayName: 'FinalizedTimestamp';
+      multiplicity: false;
+      nullable: false;
+      type: 'timestamp';
+    };
     governanceStatus: {
       displayName: 'GovernanceStatus';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
+    initiatingAgentId: {
+      displayName: 'InitiatingAgentId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     isFinalized: {
       displayName: 'IsFinalized';
       multiplicity: false;
-      nullable: true;
+      nullable: false;
       type: 'boolean';
     };
-    requesterId: {
-      displayName: 'RequesterId';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     updatedAt: {
@@ -65,30 +89,20 @@ export namespace finalizeWithdrawal {
       nullable: false;
       type: 'string';
     };
-    withdrawalAmount: {
-      displayName: 'WithdrawalAmount';
-      multiplicity: false;
-      nullable: false;
-      type: 'double';
-    };
-    withdrawalStatus: {
-      displayName: 'WithdrawalStatus';
+    withdrawalReason: {
+      displayName: 'WithdrawalReason';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    withdrawalTimestamp: {
-      displayName: 'WithdrawalTimestamp';
-      multiplicity: false;
-      nullable: true;
-      type: 'timestamp';
-    };
   };
 
   /**
-   * Finalize an initiated withdrawal record, marking it as finalized and updating the status to completed.
+   * Finalize a withdrawal record, setting the finalized flag and recording the finalization timestamp.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
@@ -97,27 +111,29 @@ export namespace finalizeWithdrawal {
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
+    readonly finalizedTimestamp: ActionParam.PrimitiveType<'timestamp'>;
+
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isFinalized?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly initiatingAgentId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly requesterId: ActionParam.PrimitiveType<'string'>;
+    readonly isFinalized: ActionParam.PrimitiveType<'boolean'>;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly validationDigest: ActionParam.PrimitiveType<'string'>;
 
-    readonly withdrawalAmount: ActionParam.PrimitiveType<'double'>;
-
-    readonly withdrawalStatus: ActionParam.PrimitiveType<'string'>;
-
-    readonly withdrawalTimestamp?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly withdrawalReason: ActionParam.PrimitiveType<'string'>;
   }
 
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Finalize an initiated withdrawal record, marking it as finalized and updating the status to completed.
+     * Finalize a withdrawal record, setting the finalized flag and recording the finalization timestamp.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: finalizeWithdrawal.Params,
@@ -132,29 +148,31 @@ export namespace finalizeWithdrawal {
 }
 
 /**
- * Finalize an initiated withdrawal record, marking it as finalized and updating the status to completed.
+ * Finalize a withdrawal record, setting the finalized flag and recording the finalization timestamp.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
+ * @param {ActionParam.PrimitiveType<"timestamp">} finalizedTimestamp
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isFinalized]
- * @param {ActionParam.PrimitiveType<"string">} requesterId
+ * @param {ActionParam.PrimitiveType<"string">} [initiatingAgentId]
+ * @param {ActionParam.PrimitiveType<"boolean">} isFinalized
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
- * @param {ActionParam.PrimitiveType<"double">} withdrawalAmount
- * @param {ActionParam.PrimitiveType<"string">} withdrawalStatus
- * @param {ActionParam.PrimitiveType<"timestamp">} [withdrawalTimestamp]
+ * @param {ActionParam.PrimitiveType<"string">} withdrawalReason
  */
 export interface finalizeWithdrawal extends ActionDefinition<finalizeWithdrawal.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'finalizeWithdrawal';
-    description: 'Finalize an initiated withdrawal record, marking it as finalized and updating the status to completed.';
+    description: 'Finalize a withdrawal record, setting the finalized flag and recording the finalization timestamp.';
     displayName: 'Finalize Withdrawal';
     modifiedEntities: {
       WithdrawalRecord: {

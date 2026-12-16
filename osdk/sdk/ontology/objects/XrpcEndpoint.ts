@@ -1,6 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
+import type { WasmPublication } from './WasmPublication.js';
 import type { KotodamaRegistry } from './KotodamaRegistry.js';
 import type {
   PropertyKeys as $PropertyKeys,
@@ -17,6 +18,7 @@ import type {
 
 export namespace XrpcEndpoint {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'endpointUrl'
@@ -24,17 +26,25 @@ export namespace XrpcEndpoint {
     | 'executionMode'
     | 'governanceStatus'
     | 'isOperational'
-    | 'lastHealthCheck'
-    | 'method'
-    | 'responseLatencyMs'
+    | 'lastSyncTimestamp'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'syncLatencyMs'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
     readonly kotodamaRegistries: KotodamaRegistry.ObjectSet;
+    readonly wasmPublication: $SingleLinkAccessor<WasmPublication>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -80,21 +90,27 @@ export namespace XrpcEndpoint {
     /**
      *   property status: active
      *
-     *   display name: 'LastHealthCheck'
+     *   display name: 'LastSyncTimestamp'
      */
-    readonly lastHealthCheck: $PropType['timestamp'] | undefined;
+    readonly lastSyncTimestamp: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'Method'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly method: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ResponseLatencyMs'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly responseLatencyMs: $PropType['integer'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SyncLatencyMs'
+     */
+    readonly syncLatencyMs: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
@@ -137,7 +153,7 @@ export interface XrpcEndpoint extends $ObjectTypeDefinition {
     strictProps: XrpcEndpoint.StrictProps;
     requiredProps: 'entityId';
     apiName: 'XrpcEndpoint';
-    description: 'An XRPC adapter endpoint configuration used for AT Protocol communication in the Kiyo system.';
+    description: 'An XRPC endpoint configuration used for AT Protocol integration and registry synchronization.';
     displayName: 'XRPC Endpoint';
     icon: {
       type: 'blueprint';
@@ -146,18 +162,25 @@ export interface XrpcEndpoint extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
       kotodamaRegistries: $ObjectMetadata.Link<KotodamaRegistry, true>;
+      wasmPublication: $ObjectMetadata.Link<WasmPublication, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -203,21 +226,27 @@ export interface XrpcEndpoint extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'LastHealthCheck'
+       *   display name: 'LastSyncTimestamp'
        */
-      lastHealthCheck: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      lastSyncTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'Method'
+       *   display name: 'OntologyVerificationState'
        */
-      method: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ResponseLatencyMs'
+       *   display name: 'RepositoryAnchorId'
        */
-      responseLatencyMs: $PropertyDef<'integer', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SyncLatencyMs'
+       */
+      syncLatencyMs: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
